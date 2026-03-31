@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MacGregor's Original | Elite Burgers in Abbotsford</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap"
+        rel="stylesheet">
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mac: {
+                            red: '#D32323',
+                            black: '#0A0A0A',
+                            cream: '#F5F2EB',
+                            darkGray: '#1A1A1A'
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Anton', 'sans-serif'],
+                        body: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles & Utilities */
+        :root {
+            cursor: none;
+            /* Hide default cursor for custom one */
+        }
+
+        body {
+            background-color: #0A0A0A;
+            color: #F5F2EB;
+            overflow-x: hidden;
+        }
+
+        /* Custom Cursor */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #D32323;
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(211, 35, 35, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: 'Anton', sans-serif;
+            font-size: 10px;
+            color: transparent;
+            text-transform: uppercase;
+        }
+
+        /* Hover states for custom cursor */
+        .hover-order .cursor-outline {
+            width: 80px;
+            height: 80px;
+            background-color: #D32323;
+            border-color: #D32323;
+            color: #F5F2EB;
+        }
+
+        .hover-order .cursor-dot {
+            opacity: 0;
+        }
+
+        /* Preloader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #0a0a0a;
+            /* Fun green loader */
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        /* Video Background */
+        .video-wrapper {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .video-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(10, 10, 10, 0.3) 0%, rgba(10, 10, 10, 0.9) 100%);
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.1);
+            /* Prevents edge flickering on parallax */
+        }
+
+        /* Typography */
+        .text-outline {
+            color: transparent;
+            -webkit-text-stroke: 2px #F5F2EB;
+        }
+
+        .text-outline-red {
+            color: transparent;
+            -webkit-text-stroke: 2px #D32323;
+        }
+
+        /* Marquee */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            background-color: #D32323;
+            padding: 1rem 0;
+            transform: rotate(-2deg) scale(1.05);
+            margin: 4rem 0;
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* Image Parallax Container */
+        .parallax-img-container {
+            overflow: hidden;
+            border-radius: 1rem;
+        }
+
+        .parallax-img {
+            width: 100%;
+            height: 120%;
+            object-fit: cover;
+            transform: translateY(-10%);
+        }
+
+        /* Magnetic Button */
+        .magnetic-btn {
+            display: inline-block;
+            position: relative;
+        }
+
+        /* Grain Overlay for Vintage Texture */
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-mac-red selection:text-white">
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline">Order</div>
+
+    <!-- Grain Overlay -->
+    <div class="grain-overlay"></div>
+
+    <!-- Preloader -->
+    <div id="loader">
+        <div class="relative w-48 h-48 md:w-64 md:h-64 flex justify-center items-center text-[10rem] md:text-[14rem]">
+            <!-- Empty Burger (Faded) -->
+            <i class="fa-solid fa-burger text-mac-red/20 absolute"></i>
+            <!-- Filled Burger (Animated via clip-path) -->
+            <div id="burger-fill" class="absolute inset-0 text-mac-red flex justify-center items-center"
+                style="clip-path: inset(100% 0 0 0);">
+                <i class="fa-solid fa-burger"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 top-0 px-6 py-6 transition-all duration-300 mix-blend-difference" id="navbar">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#" class="z-50" data-cursor="hover">
+                <img src="./assets/logo.png" alt="MacGregor's Original"
+                    class="h-8 md:h-12 object-contain transition-transform hover:scale-105">
+            </a>
+
+            <!-- Desktop Nav -->
+            <div class="hidden md:flex items-center gap-8 font-body font-semibold text-sm tracking-widest uppercase">
+                <a href="#story" class="text-mac-cream hover:text-mac-red transition-colors">The Story</a>
+                <a href="#menu" class="text-mac-cream hover:text-mac-red transition-colors">The Goods</a>
+                <a href="https://www.macgregorsoriginal.com/products/index"
+                    class="bg-mac-red text-mac-cream px-8 py-3 rounded-full hover:bg-white hover:text-mac-black transition-all transform hover:scale-105"
+                    data-cursor="order">
+                    Order Now
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative h-screen flex items-center justify-center overflow-hidden">
+        <!-- Video Background -->
+        <div class="video-wrapper hero-video">
+            <video autoplay loop muted playsinline
+                poster="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=1500&auto=format&fit=crop">
+                <source
+                    src="https://assets.mixkit.co/videos/preview/mixkit-making-a-delicious-hamburger-43015-large.mp4"
+                    type="video/mp4">
+            </video>
+        </div>
+
+        <div class="relative z-10 text-center w-full max-w-7xl px-4 flex flex-col items-center">
+            <h1 class="font-display text-[15vw] leading-[0.85] m-0 uppercase flex flex-col items-center">
+                <span class="hero-text-1 block transform translate-y-24 opacity-0">Melbourne's</span>
+                <span class="hero-text-2 block text-mac-red transform translate-y-24 opacity-0">Elite</span>
+                <span class="hero-text-3 block text-outline transform translate-y-24 opacity-0">Burgers</span>
+            </h1>
+
+            <p class="font-body text-lg md:text-2xl mt-8 max-w-2xl mx-auto opacity-0 hero-subtext text-gray-300">
+                Born in the iconic Abbotsford general store. Crafted for the absolute elite.
+            </p>
+
+            <div class="mt-12 opacity-0 hero-btn">
+                <a href="https://www.macgregorsoriginal.com/products/index"
+                    class="magnetic-btn relative inline-flex items-center justify-center px-10 py-5 text-xl font-display tracking-widest uppercase text-white bg-mac-red rounded-full overflow-hidden group"
+                    data-cursor="order">
+                    <span
+                        class="absolute inset-0 w-full h-full bg-white transform -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out z-0"></span>
+                    <span class="relative z-10 group-hover:text-mac-black transition-colors duration-500">Order The
+                        Original</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div
+            class="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-2 opacity-0 hero-scroll">
+            <span class="font-body text-xs tracking-widest uppercase text-gray-400">Scroll</span>
+            <div class="w-[1px] h-12 bg-gray-600 overflow-hidden">
+                <div class="w-full h-full bg-mac-red origin-top scroll-line-anim"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee Banner -->
+    <div class="marquee-container shadow-2xl z-20 relative">
+        <div class="marquee-content font-display text-4xl tracking-wider text-mac-black uppercase">
+            MELBOURNE'S ELITE BURGERS • MACGREGOR'S ORIGINAL • THE ABBOTSFORD GENERAL STORE • ZERO COMPROMISE •
+            MELBOURNE'S ELITE BURGERS • MACGREGOR'S ORIGINAL • THE ABBOTSFORD GENERAL STORE • ZERO COMPROMISE •
+        </div>
+    </div>
+
+    <!-- The Story / Location Section -->
+    <section id="story" class="py-24 px-6 relative bg-mac-black">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+
+            <!-- Text Content -->
+            <div class="story-content space-y-8">
+                <h2 class="font-display text-7xl md:text-8xl leading-none text-mac-cream uppercase">
+                    The <br><span class="text-mac-red">General</span><br><span class="text-outline">Store</span>
+                </h2>
+                <div class="w-24 h-1 bg-mac-red"></div>
+                <p class="font-body text-lg text-gray-400 leading-relaxed">
+                    We didn't just open a burger joint; we took over a piece of Melbourne history. Nestled inside the
+                    iconic Abbotsford general store building, MacGregor's Original pays homage to the past while
+                    defining the future of smash burgers.
+                </p>
+                <p class="font-body text-lg text-gray-400 leading-relaxed">
+                    This isn't fast food. This is an obsession with quality, local ingredients, and the perfect sear. We
+                    are the new local heroes.
+                </p>
+                <a href="https://www.macgregorsoriginal.com/products/index"
+                    class="inline-block mt-8 font-display text-2xl border-b-2 border-mac-red pb-1 hover:text-mac-red transition-colors"
+                    data-cursor="order">
+                    Taste the Legacy <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+                </a>
+            </div>
+
+            <!-- Parallax Image -->
+            <div class="story-image relative">
+                <!-- Decorative background square -->
+                <div
+                    class="absolute -inset-4 border-2 border-mac-darkGray rounded-xl transform translate-x-4 translate-y-4">
+                </div>
+                <div class="parallax-img-container h-[600px] relative z-10 shadow-2xl">
+                    <!-- Using a high quality Unsplash image of an old brick building/storefront to represent Abbotsford -->
+                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1500&auto=format&fit=crop"
+                        alt="The Abbotsford General Store" class="parallax-img">
+                </div>
+
+                <!-- Floating badge -->
+                <div
+                    class="absolute -bottom-8 -left-8 bg-mac-red rounded-full w-40 h-40 flex items-center justify-center p-4 z-20 shadow-2xl badge-rotate">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/React-icon.svg/512px-React-icon.svg.png"
+                        alt="" class="hidden"> <!-- Placeholder for logic, using pure CSS for circular text below -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full animate-spin-slow">
+                        <path id="circlePath" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
+                            fill="transparent" />
+                        <text class="font-display text-sm tracking-widest fill-white">
+                            <textPath href="#circlePath">
+                                ESTABLISHED IN ABBOTSFORD • LOCAL HEROES •
+                            </textPath>
+                        </text>
+                    </svg>
+                    <i class="fa-solid fa-star absolute text-white text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Full Width Divider Image -->
+    <section class="w-full h-[50vh] relative overflow-hidden">
+        <div class="parallax-divider w-full h-full">
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=2000&auto=format&fit=crop"
+                class="w-full h-[130%] object-cover object-center" alt="Close up of delicious burger">
+        </div>
+        <div class="absolute inset-0 bg-mac-black/40 flex items-center justify-center">
+            <h2 class="font-display text-6xl md:text-9xl text-white uppercase text-center mix-blend-overlay">Zero
+                Compromise</h2>
+        </div>
+    </section>
+
+    <!-- The Menu Highlights -->
+    <section id="menu" class="py-32 px-6 bg-mac-cream text-mac-black relative rounded-t-[3rem] -mt-10 z-20">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+                <div>
+                    <h2 class="font-display text-6xl md:text-8xl uppercase leading-none">
+                        The <span class="text-mac-red">Goods</span>
+                    </h2>
+                    <p class="font-body font-semibold text-gray-600 mt-4 uppercase tracking-widest">Select your weapon
+                    </p>
+                </div>
+                <a href="https://www.macgregorsoriginal.com/products/index"
+                    class="bg-mac-black text-mac-cream px-8 py-4 rounded-full font-display tracking-widest uppercase hover:bg-mac-red hover:text-white transition-colors"
+                    data-cursor="order">
+                    View Full Menu
+                </a>
+            </div>
+
+            <!-- Burger Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+
+                <!-- Card 1 -->
+                <div class="menu-card group cursor-pointer"
+                    onclick="window.location.href='https://www.macgregorsoriginal.com/products/index'"
+                    data-cursor="order">
+                    <div
+                        class="bg-[#E8E4D9] rounded-2xl p-8 h-[400px] flex flex-col justify-between relative overflow-hidden transform transition-transform duration-500 group-hover:-translate-y-4 shadow-lg group-hover:shadow-2xl">
+                        <div class="relative z-10">
+                            <h3 class="font-display text-4xl uppercase">The Original</h3>
+                            <p class="font-body text-sm text-gray-600 mt-2 font-medium">Double smashed patty, American
+                                cheese, house pickles, secret sauce.</p>
+                        </div>
+                        <div
+                            class="absolute -bottom-10 -right-10 w-64 h-64 bg-mac-red/10 rounded-full blur-3xl group-hover:bg-mac-red/20 transition-colors duration-500">
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1586816001966-79b736744398?q=80&w=800&auto=format&fit=crop"
+                            alt="Burger"
+                            class="w-full h-48 object-cover rounded-xl mt-4 relative z-10 transform group-hover:scale-110 transition-transform duration-700 ease-out">
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="menu-card group cursor-pointer mt-0 md:mt-12"
+                    onclick="window.location.href='https://www.macgregorsoriginal.com/products/index'"
+                    data-cursor="order">
+                    <div
+                        class="bg-mac-black text-mac-cream rounded-2xl p-8 h-[400px] flex flex-col justify-between relative overflow-hidden transform transition-transform duration-500 group-hover:-translate-y-4 shadow-lg group-hover:shadow-2xl">
+                        <div class="relative z-10">
+                            <h3 class="font-display text-4xl uppercase text-mac-red">The Heavyweight</h3>
+                            <p class="font-body text-sm text-gray-400 mt-2 font-medium">Triple patty, bacon jam, smoked
+                                gouda, crispy onions.</p>
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?q=80&w=800&auto=format&fit=crop"
+                            alt="Burger"
+                            class="w-full h-48 object-cover rounded-xl mt-4 relative z-10 transform group-hover:scale-110 transition-transform duration-700 ease-out">
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="menu-card group cursor-pointer"
+                    onclick="window.location.href='https://www.macgregorsoriginal.com/products/index'"
+                    data-cursor="order">
+                    <div
+                        class="bg-[#E8E4D9] rounded-2xl p-8 h-[400px] flex flex-col justify-between relative overflow-hidden transform transition-transform duration-500 group-hover:-translate-y-4 shadow-lg group-hover:shadow-2xl">
+                        <div class="relative z-10">
+                            <h3 class="font-display text-4xl uppercase">Classic Fries</h3>
+                            <p class="font-body text-sm text-gray-600 mt-2 font-medium">Shoestring fries tossed in our
+                                signature chicken salt blend.</p>
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1576107232684-1279f390859f?q=80&w=800&auto=format&fit=crop"
+                            alt="Fries"
+                            class="w-full h-48 object-cover rounded-xl mt-4 relative z-10 transform group-hover:scale-110 transition-transform duration-700 ease-out">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Massive CTA Section -->
+    <section class="py-32 px-6 bg-mac-red text-white text-center relative overflow-hidden">
+        <!-- Abstract background shapes -->
+        <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+                <polygon points="0,100 100,0 100,100" fill="currentColor" />
+            </svg>
+        </div>
+
+        <div class="max-w-4xl mx-auto relative z-10">
+            <h2 class="font-display text-7xl md:text-[8rem] uppercase leading-none mb-8 cta-text">
+                Craving <br> The Elite?
+            </h2>
+            <p class="font-body text-xl font-medium mb-12">Skip the line. Order online direct from the Abbotsford
+                General Store.</p>
+
+            <a href="https://www.macgregorsoriginal.com/products/index"
+                class="group relative inline-flex items-center justify-center px-12 py-6 font-display text-3xl tracking-widest uppercase text-mac-red bg-white rounded-full overflow-hidden shadow-2xl hover:scale-105 transition-transform duration-300"
+                data-cursor="order">
+                <span
+                    class="absolute inset-0 w-full h-full bg-mac-black transform translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out z-0"></span>
+                <span
+                    class="relative z-10 group-hover:text-white transition-colors duration-500 flex items-center gap-4">
+                    Place Order <i class="fa-solid fa-burger"></i>
+                </span>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-mac-black py-12 px-6 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex items-center">
+                <img src="./assets/logo.png" alt="MacGregor's Original"
+                    class="h-12 md:h-16 object-contain brightness-0 invert">
+            </div>
+
+            <div class="flex gap-6">
+                <a href="#"
+                    class="w-10 h-10 rounded-full bg-mac-darkGray flex items-center justify-center text-mac-cream hover:bg-mac-red transition-colors"><i
+                        class="fa-brands fa-instagram"></i></a>
+                <a href="#"
+                    class="w-10 h-10 rounded-full bg-mac-darkGray flex items-center justify-center text-mac-cream hover:bg-mac-red transition-colors"><i
+                        class="fa-brands fa-facebook-f"></i></a>
+            </div>
+
+            <div class="text-gray-500 font-body text-sm text-center md:text-right">
+                <p>Located at the old General Store, Abbotsford.</p>
+                <p>&copy; 2024 MacGregor's Original. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GSAP Animations & Interactions script -->
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- Custom Cursor Logic ---
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            // Dot follows exactly
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            // Outline follows with slight delay
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // Hover effects for cursor
+        document.querySelectorAll('[data-cursor="order"], a, button').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                if (el.getAttribute('data-cursor') === 'order') {
+                    document.body.classList.add('hover-order');
+                } else {
+                    cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                    cursorOutline.style.backgroundColor = 'rgba(211, 35, 35, 0.1)';
+                }
+            });
+            el.addEventListener('mouseleave', () => {
+                document.body.classList.remove('hover-order');
+                cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)';
+                cursorOutline.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // --- Magnetic Buttons ---
+        const magneticBtns = document.querySelectorAll('.magnetic-btn');
+        magneticBtns.forEach(btn => {
+            btn.addEventListener('mousemove', function (e) {
+                const position = btn.getBoundingClientRect();
+                const x = e.pageX - position.left - position.width / 2;
+                const y = e.pageY - position.top - position.height / 2;
+
+                btn.style.transform = `translate(${x * 0.3}px, ${y * 0.5}px)`;
+            });
+
+            btn.addEventListener('mouseout', function (e) {
+                btn.style.transform = `translate(0px, 0px)`;
+            });
+        });
+
+        // --- Loader & Initial Animations ---
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+
+            tl.to("#burger-fill", {
+                clipPath: "inset(0% 0 0 0)",
+                duration: 1.5,
+                ease: "power2.inOut"
+            })
+                .to("#loader", {
+                    yPercent: -100,
+                    duration: 0.8,
+                    ease: "power4.inOut",
+                    delay: 0.2 // Added slight pause after fill before sliding away
+                })
+                .to(".hero-text-1", {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.8,
+                    ease: "back.out(1.7)"
+                }, "-=0.4")
+                .to(".hero-text-2", {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.8,
+                    ease: "back.out(1.7)"
+                }, "-=0.6")
+                .to(".hero-text-3", {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.8,
+                    ease: "back.out(1.7)"
+                }, "-=0.6")
+                .to(".hero-subtext", {
+                    opacity: 1,
+                    y: -10,
+                    duration: 0.8
+                }, "-=0.4")
+                .to(".hero-btn", {
+                    opacity: 1,
+                    y: -10,
+                    duration: 0.8
+                }, "-=0.6")
+                .to(".hero-scroll", {
+                    opacity: 1,
+                    duration: 1
+                }, "-=0.5");
+
+            // Continuous animation for the scroll line
+            gsap.to(".scroll-line-anim", {
+                yPercent: 100,
+                repeat: -1,
+                duration: 1.5,
+                ease: "power2.inOut"
+            });
+        });
+
+        // --- Scroll Animations ---
+
+        // Hero Video Parallax
+        gsap.to(".hero-video", {
+            yPercent: 30,
+            ease: "none",
+            scrollTrigger: {
+                trigger: ".hero-video",
+                start: "top top",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        // Story Section Text Reveal
+        gsap.from(".story-content > *", {
+            y: 50,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: "power3.out",
+            scrollTrigger: {
+                trigger: "#story",
+                start: "top 70%",
+            }
+        });
+
+        // Image Parallax in Story Section
+        gsap.to(".parallax-img", {
+            y: "10%",
+            ease: "none",
+            scrollTrigger: {
+                trigger: ".parallax-img-container",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        // Full Width Divider Image Parallax
+        gsap.to(".parallax-divider img", {
+            yPercent: 20,
+            ease: "none",
+            scrollTrigger: {
+                trigger: ".parallax-divider",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        // Menu Cards Staggered Reveal
+        gsap.from(".menu-card", {
+            y: 100,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: "power4.out",
+            scrollTrigger: {
+                trigger: "#menu",
+                start: "top 75%",
+            }
+        });
+
+        // CTA Section Animation
+        gsap.from(".cta-text", {
+            scale: 0.8,
+            opacity: 0,
+            duration: 1.5,
+            ease: "elastic.out(1, 0.3)",
+            scrollTrigger: {
+                trigger: ".cta-text",
+                start: "top 80%",
+            }
+        });
+
+        // Tailwind Config Custom CSS animation
+        document.head.insertAdjacentHTML("beforeend", `<style>
+            .animate-spin-slow {
+                animation: spin 10s linear infinite;
+            }
+            @keyframes spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+        </style>`);
+    </script>
+</body>
+
+</html>
